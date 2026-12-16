@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anika Saha — Electrical Engineering student at UC Irvine interested in computer architecture, digital systems, and hardware acceleration.">
+  <meta name="theme-color" content="#f7f7f4">
+  <title>Anika Saha | Electrical Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f7f7f4;
+      --ink: #202522;
+      --muted: #68716b;
+      --line: #dedfd9;
+      --green: #486b58;
+      --green-soft: #e8eee8;
+      --white: #fff;
+      --mono: "DM Mono", monospace;
+      --sans: "DM Sans", sans-serif;
+      --display: "Manrope", sans-serif;
+      --width: 1040px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.65; }
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--green); }
+    .wrap { width: min(var(--width), calc(100% - 48px)); margin: 0 auto; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(247,247,244,.92); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(222,223,217,.8); }
+    nav { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { font-family: var(--display); font-weight: 800; letter-spacing: -.06em; font-size: 19px; }
+    .brand span { color: var(--green); }
+    .navlinks { display: flex; gap: 27px; align-items: center; color: var(--muted); font-size: 13px; }
+    .navlinks a { transition: color .2s; }
+    .navlinks a:hover { color: var(--ink); }
+    .menu { display: none; border: 1px solid var(--line); background: transparent; padding: 8px 11px; border-radius: 6px; font: inherit; }
+    .hero { padding: 104px 0 86px; display: grid; grid-template-columns: 1fr 230px; gap: 60px; align-items: center; }
+    .eyebrow, .section-kicker { color: var(--green); text-transform: uppercase; letter-spacing: .13em; font: 11px var(--mono); }
+    h1 { font: 800 clamp(46px, 7vw, 76px)/1.05 var(--display); letter-spacing: -.075em; margin: 20px 0 22px; max-width: 720px; }
+    h1 .soft { color: var(--green); }
+    .intro { color: #515b54; font-size: 17px; max-width: 660px; line-height: 1.8; }
+    .hero-actions { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+    .button { display: inline-flex; align-items: center; gap: 9px; padding: 11px 16px; border: 1px solid var(--ink); border-radius: 5px; font-size: 13px; font-weight: 600; transition: .2s; }
+    .button.primary { background: var(--ink); color: white; }
+    .button.primary:hover { background: var(--green); border-color: var(--green); color: white; }
+    .button.secondary { border-color: var(--line); }
+    .button.secondary:hover { border-color: var(--green); }
+    .hero-note { border-left: 1px solid var(--line); padding: 13px 0 13px 22px; color: var(--muted); font-size: 12px; }
+    .hero-note strong { display: block; color: var(--ink); font: 500 13px var(--mono); margin-bottom: 5px; }
+    .hero-note div + div { margin-top: 22px; }
+    .rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
+    section { padding: 78px 0; }
+    .section-head { display: flex; justify-content: space-between; gap: 30px; align-items: end; margin-bottom: 34px; }
+    h2 { font: 700 32px/1.15 var(--display); letter-spacing: -.05em; margin: 9px 0 0; }
+    .section-desc { color: var(--muted); font-size: 13px; max-width: 390px; margin: 0; }
+    .about-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 70px; }
+    .about-copy { color: #505a53; max-width: 650px; }
+    .about-copy p { margin: 0 0 16px; }
+    .interest-list { display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+    .tag { border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; font-size: 12px; color: #4f5a52; background: rgba(255,255,255,.45); }
+    .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+    .project { background: var(--white); border: 1px solid var(--line); border-radius: 7px; padding: 25px; display: flex; flex-direction: column; min-height: 248px; transition: transform .2s, border-color .2s; }
+    .project:hover { transform: translateY(-3px); border-color: #aab9ad; }
+    .project-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .project-type { color: var(--green); font: 10px var(--mono); text-transform: uppercase; letter-spacing: .1em; }
+    .status { font: 10px var(--mono); color: var(--muted); background: #f1f2ee; padding: 5px 8px; border-radius: 3px; white-space: nowrap; }
+    h3 { font: 700 20px var(--display); letter-spacing: -.04em; margin: 19px 0 9px; }
+    .project p { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+    .stack { margin-top: auto; color: #59675e; font: 10px var(--mono); letter-spacing: .02em; }
+    .experience-list { border-top: 1px solid var(--line); }
+    .experience { display: grid; grid-template-columns: 175px 1fr; gap: 35px; padding: 25px 0; border-bottom: 1px solid var(--line); }
+    .date { color: var(--muted); font: 11px var(--mono); padding-top: 4px; }
+    .experience h3 { margin: 0 0 4px; font-size: 18px; }
+    .org { color: var(--green); font-size: 13px; margin-bottom: 9px; }
+    .experience p { color: var(--muted); font-size: 13px; max-width: 690px; margin: 0; }
+    .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .skill-group { border-top: 1px solid var(--line); padding-top: 15px; }
+    .skill-group h3 { font: 500 11px var(--mono); color: var(--green); text-transform: uppercase; letter-spacing: .1em; margin: 0 0 12px; }
+    .skill-group p { color: #59635c; font-size: 13px; margin: 0; }
+    .contact { background: #e9eee9; padding: 62px 0; }
+    .contact-inner { display: flex; justify-content: space-between; align-items: center; gap: 35px; }
+    .contact h2 { max-width: 480px; }
+    .contact p { color: #5c685f; font-size: 13px; margin: 12px 0 0; }
+    footer { padding: 22px 0; color: var(--muted); font: 10px var(--mono); display: flex; justify-content: space-between; gap: 20px; }
+    .socials { display: flex; gap: 18px; }
+    .small-note { color: #7b827c; font-size: 11px; margin-top: 25px; }
+    @media (max-width: 700px) {
+      .wrap { width: min(100% - 34px, var(--width)); }
+      .navlinks { display: none; position: absolute; top: 68px; left: 0; right: 0; padding: 18px 24px; background: var(--paper); border-bottom: 1px solid var(--line); flex-direction: column; align-items: flex-start; gap: 15px; }
+      .navlinks.open { display: flex; }
+      .menu { display: block; }
+      .hero { padding: 76px 0 65px; grid-template-columns: 1fr; gap: 35px; }
+      .hero-note { display: flex; gap: 30px; border-left: 0; border-top: 1px solid var(--line); padding: 18px 0 0; }
+      .hero-note div + div { margin: 0; }
+      section { padding: 60px 0; }
+      .section-head, .contact-inner { align-items: flex-start; flex-direction: column; }
+      .about-grid { grid-template-columns: 1fr; gap: 28px; }
+      .projects { grid-template-columns: 1fr; }
+      .experience { grid-template-columns: 1fr; gap: 8px; }
+      .skills-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="#home">AS<span>.</span></a>
+    <div class="navlinks" id="navlinks">
+      <a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+    </div>
+    <button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
+  </nav>
+</header>
+
+<main id="home">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">Electrical Engineering · UC Irvine</div>
+      <h1>Hi, I'm Anika<span class="soft">.</span></h1>
+      <p class="intro">I'm an electrical engineering student interested in the boundary between hardware and computation — especially computer architecture, digital systems, and hardware acceleration.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#projects">Explore my work <span aria-hidden="true">↘</span></a>
+        <a class="button secondary" href="mailto:YOUR_EMAIL">Get in touch</a>
+      </div>
+    </div>
+    <aside class="hero-note">
+      <div><strong>BASED IN</strong>California, USA</div>
+      <div><strong>EDUCATION</strong>UC Irvine<br>Electrical Engineering · 2028</div>
+    </aside>
+  </div>
+
+  <hr class="rule">
+
+  <section id="about" class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">01 / About</div><h2>A little about me.</h2></div>
+      <p class="section-desc">I like understanding how systems work, then figuring out how to make them work better.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-copy">
+        <p>I'm pursuing a B.S. in Electrical Engineering at the University of California, Irvine. My interests are centered on digital hardware and the systems that make computation efficient.</p>
+        <p>Through coursework, student engineering teams, and personal projects, I've worked across FPGA design, embedded systems, and software. I'm currently building up my SystemVerilog skills through a small matrix-multiplication accelerator project.</p>
+        <p>I'm especially interested in computer architecture and specialized hardware for demanding workloads, including machine-learning systems.</p>
+      </div>
+      <div class="interest-list" aria-label="Areas of interest">
+        <span class="tag">Computer Architecture</span><span class="tag">Digital Systems</span>
+        <span class="tag">Hardware Acceleration</span><span class="tag">FPGA Design</span>
+        <span class="tag">Embedded Systems</span><span class="tag">ML Systems</span>
+        <span class="tag">Parallel Computing</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="projects" class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">02 / Selected work</div><h2>Projects.</h2></div>
+      <p class="section-desc">A selection of things I've built and am currently exploring. More details and code are on GitHub.</p>
+    </div>
+    <div class="projects">
+      <article class="project">
+        <div class="project-top"><span class="project-type">Machine learning systems</span><span class="status">In progress</span></div>
+        <h3>MiniMatrix</h3>
+        <p>A small SystemVerilog matrix-multiplication accelerator exploring processing elements, signed arithmetic, accumulation, and datapath design.</p>
+        <div class="stack">SYSTEMVERILOG · RTL DESIGN · VERIFICATION</div>
+      </article>
+      <article class="project">
+        <div class="project-top"><span class="project-type">Deep learning framework</span><span class="status">Ongoing</span></div>
+        <h3>valuegrad</h3>
+        <p>A lightweight deep-learning framework implementing reverse-mode automatic differentiation over NumPy tensors, with layers, optimizers, and gradient checks against PyTorch.</p>
+        <div class="stack">PYTHON · NUMPY · AUTODIFF · PYTORCH</div>
+      </article>
+      <article class="project">
+        <div class="project-top"><span class="project-type">Computer architecture</span><span class="status">Course project</span></div>
+        <h3>Single-cycle RISC-V processor</h3>
+        <p>Designed and implemented a single-cycle RISC-V processor in RTL as part of digital systems coursework, working with datapaths and processor control.</p>
+        <div class="stack">VERILOG · FPGA · RISC-V</div>
+      </article>
+      <article class="project">
+        <div class="project-top"><span class="project-type">Embedded systems</span><span class="status">Team projects</span></div>
+        <h3>Embedded systems builds</h3>
+        <p>Hands-on projects spanning ESP32 sensor systems, I²C peripherals, displays, wireless connectivity, and small interactive electronics builds.</p>
+        <div class="stack">C/C++ · ESP32 · I²C · SENSORS</div>
+      </article>
+    </div>
+    <p class="small-note">Project descriptions are intentionally concise. Add repository links, diagrams, test results, and implementation details as each project is ready to share.</p>
+  </section>
+
+  <hr class="rule">
+
+  <section id="experience" class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">03 / Experience</div><h2>Where I've contributed.</h2></div>
+      <p class="section-desc">Engineering teams have given me a place to learn by building, debugging, and helping others.</p>
+    </div>
+    <div class="experience-list">
+      <article class="experience">
+        <div class="date">JUN 2025 — PRESENT</div>
+        <div><h3>Lab Instructor</h3><div class="org">IEEE Open Project Space · UC Irvine</div><p>Help teach and support a year-long embedded systems project course, guiding students through hands-on builds involving microcontrollers, sensors, displays, and basic electronics.</p></div>
+      </article>
+      <article class="experience">
+        <div class="date">JUN 2025 — PRESENT</div>
+        <div><h3>HV Battery Subteam Member</h3><div class="org">ZotSun Solar Car · UC Irvine</div><p>Contribute to the high-voltage battery team, including PCB work for relay and fan control, component integration, and battery-management-system scrutineering.</p></div>
+      </article>
+      <article class="experience">
+        <div class="date">SEP 2024 — JUN 2025</div>
+        <div><h3>Student Project Member</h3><div class="org">IEEE Open Project Space · UC Irvine</div><p>Completed the embedded systems project sequence, building practical experience with microcontrollers, sensors, peripherals, and introductory circuit design.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section id="skills" class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">04 / Toolkit</div><h2>Tools & technologies.</h2></div>
+      <p class="section-desc">A working snapshot of the tools I've used. I'm continuing to deepen my hardware and software skills.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-group"><h3>Hardware description</h3><p>Verilog · SystemVerilog (learning) · FPGA design</p></div>
+      <div class="skill-group"><h3>Programming</h3><p>Python · C/C++ · Java · JavaScript</p></div>
+      <div class="skill-group"><h3>Compute & ML</h3><p>NumPy · PyTorch · CUDA (project exploration)</p></div>
+      <div class="skill-group"><h3>Embedded</h3><p>ESP32 · I²C · sensors · microcontrollers</p></div>
+      <div class="skill-group"><h3>Design & development</h3><p>Altium Designer · Git · GitHub · VS Code</p></div>
+      <div class="skill-group"><h3>Tools</h3><p>Verilator · Yosys · GTKWave</p></div>
+    </div>
+  </section>
+
+  <div class="contact" id="contact">
+    <div class="wrap contact-inner">
+      <div><div class="section-kicker">05 / Contact</div><h2>Have a project or opportunity in mind?</h2><p>I'd be happy to connect and hear what you're working on.</p></div>
+      <div class="hero-actions">
+        <a class="button primary" href="mailto:YOUR_EMAIL">Email me ↗</a>
+        <a class="button secondary" href="https://www.linkedin.com/in/anikasaha/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+        <a class="button secondary" href="https://github.com/anika-artellite" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <span>© <span id="year"></span> Anika Saha</span>
+  <div class="socials"><a href="https://github.com/anika-artellite" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/anikasaha/" target="_blank" rel="noreferrer">LinkedIn</a><a href="mailto:YOUR_EMAIL">Email</a></div>
+  <span>Designed & built with care.</span>
+</footer>
+<script>
+  const menu = document.getElementById('menu');
+  const links = document.getElementById('navlinks');
+  menu.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(open));
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    links.classList.remove('open');
+    menu.setAttribute('aria-expanded', 'false');
+  }));
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
