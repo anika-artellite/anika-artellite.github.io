@@ -82,32 +82,32 @@
 
     <div class="item">
       <div class="item-head"><h3>MiniMatrix</h3><span class="when">in progress</span></div>
-      <p>A small matrix-multiplication accelerator I'm writing in SystemVerilog. I'm using it to learn how processing elements, signed arithmetic, and accumulation actually fit together in a datapath, and to get better at verifying RTL.</p>
-      <div class="tools">SystemVerilog, Verilator, GTKWave</div>
+      <p>A matrix-multiplication accelerator in SystemVerilog, built from an array of multiply-accumulate processing elements. I'm working through signed fixed-width arithmetic, accumulator sizing so partial sums don't overflow, and how operands get scheduled through the datapath. Each module is verified in simulation with Verilator testbenches, and I debug the waveforms in GTKWave.</p>
+      <div class="tools">SystemVerilog · RTL design · Verilator · GTKWave</div>
     </div>
 
     <div class="item">
       <div class="item-head"><h3>valuegrad</h3><span class="when">ongoing</span></div>
-      <p>My own small deep-learning library. It does reverse-mode autodiff on NumPy arrays and has basic layers and optimizers. I check my gradients against PyTorch to make sure the math is right.</p>
-      <div class="tools">Python, NumPy, PyTorch</div>
+      <p>A deep-learning framework written from scratch on top of NumPy. It builds a computation graph during the forward pass, then runs reverse-mode automatic differentiation over it in topological order to get gradients for every tensor. It has layers and optimizers built on that engine, and I test it with gradient checks against PyTorch so I know the backward passes are numerically correct.</p>
+      <div class="tools">Python · NumPy · autodiff · PyTorch</div>
     </div>
 
     <div class="item">
       <div class="item-head"><h3>Single-cycle RISC-V processor</h3><span class="when">course project</span></div>
-      <p>Built a single-cycle RISC-V CPU in Verilog and ran it on an FPGA for my digital systems class. This was the project that got me hooked on computer architecture.</p>
-      <div class="tools">Verilog, FPGA</div>
+      <p>A single-cycle RISC-V CPU written in Verilog and synthesized onto an FPGA. I built the full datapath (program counter, register file, ALU, immediate generator, instruction and data memory) and the control unit that decodes each instruction's opcode and function fields into ALU, memory, and write-back control signals.</p>
+      <div class="tools">Verilog · FPGA · RISC-V ISA · computer architecture</div>
     </div>
 
     <div class="item">
       <div class="item-head"><h3><a href="https://github.com/anika-artellite/Wireless-Weather-Station">Wireless weather station</a></h3><span class="when">OPS</span></div>
-      <p>Two ESP32s talking to each other. One reads temperature and humidity from an AHT20 over I²C and checks a photoresistor to tell if it's day or night, then sends a report to the other board every half second. The second board shows the readings on an I²C LCD.</p>
-      <div class="tools">C++, ESP32, I²C</div>
+      <p>A two-node wireless sensor system on ESP32s. The transmitter reads an AHT20 temperature/humidity sensor over I²C on remapped GPIO pins and samples a photoresistor on the ADC, using a threshold to classify day or night. It packs those readings into a struct and sends it at 2 Hz over a peer-to-peer link addressed by the receiver's MAC address. The receiver unpacks each report and drives a 16×2 character LCD over I²C.</p>
+      <div class="tools">C++ · ESP32 · I²C · ADC · wireless peer-to-peer</div>
     </div>
 
     <div class="item">
       <div class="item-head"><h3><a href="https://github.com/anika-artellite/iPoduino">iPoduino</a></h3><span class="when">OPS</span></div>
-      <p>A tiny iPod made from an ESP32 and a DFPlayer Mini. Two buttons (with pull-up resistors so they read cleanly) handle play/pause and skip, and the ESP32 tells the DFPlayer what to play from the SD card over UART.</p>
-      <div class="tools">C++, ESP32, UART</div>
+      <p>A portable MP3 player built around an ESP32 and a DFPlayer Mini decoder. The ESP32 controls the DFPlayer over a dedicated hardware UART (9600 baud, 8N1) to play tracks from a microSD card. Two active-low push buttons with pull-ups drive the playback logic: one skips tracks, and the other toggles a play/pause state.</p>
+      <div class="tools">C++ · ESP32 · UART · GPIO</div>
     </div>
   </section>
 
@@ -117,35 +117,36 @@
     <div class="item">
       <div class="item-head"><h3>Undergraduate Researcher</h3></div>
       <div class="where">Pervasive Autonomy Lab, UC Irvine</div>
-      <p>I'm porting GaitGuard, a system that masks a person's lower body in mixed reality, from the HoloLens 2 to the Meta Quest. I've also worked with the lab's autonomous-driving simulations in CARLA.</p>
+      <p>I'm porting GaitGuard, a mixed-reality system that masks the user's lower body in real time, from Microsoft HoloLens 2 to Meta Quest. That means moving the pipeline onto a different headset's hardware, sensors, and SDK while keeping the masking working. I've also worked on the lab's autonomous-driving research in the CARLA simulator.</p>
     </div>
 
     <div class="item">
       <div class="item-head"><h3>Lab Instructor</h3><span class="when">Jun 2025 – now</span></div>
       <div class="where">IEEE Open Project Space, UC Irvine</div>
-      <p>OPS is a year-long program where students with no electronics or coding background build a weather station, an MP3 player, and finally an RC car. I teach the embedded systems and C++ parts and help people debug their boards when things don't work.</p>
+      <p>I teach embedded systems and C++ in a year-long hardware program for students starting with no electronics or programming background. Students go from GPIO and sensors to I²C peripherals, UART devices, and wireless communication on the ESP32, building a weather station, an MP3 player, and an RC car. I run lab sessions and help students debug their wiring, firmware, and communication buses.</p>
     </div>
 
     <div class="item">
-      <div class="item-head"><h3>HV Battery Subteam</h3><span class="when">Jun 2025 – now</span></div>
+      <div class="item-head"><h3>High-Voltage Battery Subteam</h3><span class="when">Jun 2025 – now</span></div>
       <div class="where">ZotSun Solar Car, UC Irvine</div>
-      <p>I designed the relay and fan control PCB in Altium and I'm now laying out the cell-tap boards for the left and right sides of the battery pack. I've also helped with BMS integration and getting the pack through scrutineering.</p>
+      <p>I designed the relay and cooling-fan control PCB for the car's high-voltage battery pack in Altium, from schematic through layout. Now I'm laying out the left and right cell-tap boards, which carry each cell group's voltage-sense lines to the battery management system. I also work on BMS integration and on getting the pack through electrical scrutineering.</p>
     </div>
 
     <div class="item">
       <div class="item-head"><h3>Student</h3><span class="when">Sep 2024 – Jun 2025</span></div>
       <div class="where">IEEE Open Project Space, UC Irvine</div>
-      <p>Went through OPS myself first. That's where I built the weather station and iPoduino, and it's the reason I wanted to come back and teach it.</p>
+      <p>Completed the full OPS sequence, building ESP32 projects with I²C sensors, character LCDs, UART peripherals, and wireless links between boards. Afterward I was brought back as an instructor.</p>
     </div>
   </section>
 
   <section id="skills">
     <h2>Skills</h2>
     <ul class="skills">
-      <li><b>Hardware:</b> Verilog, SystemVerilog (still learning), FPGAs, Altium Designer</li>
-      <li><b>Embedded:</b> ESP32, I²C, UART, sensors, LCDs</li>
+      <li><b>Digital design:</b> Verilog, SystemVerilog, RTL design, FPGA synthesis, simulation and waveform debugging</li>
+      <li><b>PCB design:</b> Altium Designer (schematic capture, layout), high-voltage battery systems, BMS</li>
+      <li><b>Embedded:</b> ESP32, I²C, UART, ADC, GPIO, wireless peer-to-peer communication</li>
       <li><b>Languages:</b> C/C++, Python, Java, JavaScript</li>
-      <li><b>ML:</b> NumPy, PyTorch, some CUDA</li>
+      <li><b>ML:</b> NumPy, PyTorch, automatic differentiation, CUDA (learning)</li>
       <li><b>Tools:</b> Verilator, Yosys, GTKWave, Git</li>
     </ul>
   </section>
