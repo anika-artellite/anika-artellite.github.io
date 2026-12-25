@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Step through a systolic array multiplying two matrices, one clock cycle at a time.">
+  <title>MiniMatrix simulator · Anika Saha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbfaf7; --ink: #1f1f1d; --muted: #66655f; --line: #e3e0d8; --rule: #8d8a80;
+      --a: #2f5d8a; --a-bg: #e2ebf4;
+      --b: #9c4221; --b-bg: #f8e4da;
+      --hot: #ffe08a;
+      --serif: "Source Serif 4", Georgia, serif;
+      --sans: "IBM Plex Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --move: 260ms;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--sans); }
+    .page { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+    .text { max-width: 672px; }
+    a { color: var(--a); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    nav { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 28px 0; font-size: 14px; }
+    nav .name { font: 600 18px var(--serif); color: var(--ink); text-decoration: none; }
+    nav .back { color: var(--muted); text-decoration: none; }
+    nav .back:hover { color: var(--ink); }
+    h1 { font: 600 36px/1.15 var(--serif); margin: 20px 0 14px; }
+    h2 { font: 600 22px/1.25 var(--serif); margin: 0 0 10px; }
+    p { margin: 0 0 14px; }
+    section { border-top: 1px solid var(--line); padding: 28px 0 20px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 14px; }
+    .av { color: var(--a); font-weight: 600; } .bv { color: var(--b); font-weight: 600; }
+
+    button, select { font: 500 14px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 4px; min-height: 40px; padding: 0 14px; cursor: pointer; }
+    button:hover:not(:disabled), select:hover { border-color: var(--ink); }
+    button:disabled { color: #a3a096; border-color: var(--line); cursor: default; }
+    button.main { background: var(--a); border-color: var(--a); color: #fff; min-width: 84px; }
+    button.main:hover:not(:disabled) { background: #234a70; border-color: #234a70; }
+    :focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .row label { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+
+    .mat { overflow-x: auto; max-width: 100%; }
+    .equation { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 22px 0 6px; }
+    .mat { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .mat legend, .mat .cap { font: 600 14px var(--mono); padding: 0; margin: 0 0 6px; display: block; }
+    .cells { display: grid; width: fit-content; max-width: 100%; gap: 4px; padding: 0 7px; border: solid var(--ink); border-width: 0 1.5px; border-radius: 6px; }
+    .cells input, .cells output { width: 100%; min-width: 0; height: 36px; text-align: center; font: 500 14px var(--mono); font-variant-numeric: tabular-nums; border-radius: 3px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 0; }
+    .cells output { display: flex; align-items: center; justify-content: center; background: none; border-color: transparent; color: var(--muted); cursor: pointer; }
+    .cells output.final { color: var(--ink); font-weight: 600; }
+    .cells output.sel { border-color: var(--ink); }
+    #A input.sel { background: var(--a-bg); border-color: var(--a); }
+    #B input.sel { background: var(--b-bg); border-color: var(--b); }
+    .cells input[aria-invalid="true"] { border-color: #b00020; box-shadow: 0 0 0 1px #b00020; }
+    .op { font: 500 22px var(--serif); padding-top: 24px; }
+    .note { min-height: 24px; font-size: 14px; margin: 6px 0 0; color: var(--muted); }
+
+    .transport { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .transport .step { min-width: 44px; }
+    #scrub { flex: 1 1 160px; min-width: 120px; accent-color: var(--a); height: 32px; }
+    #now { font: 500 14px var(--mono); font-variant-numeric: tabular-nums; min-width: 12ch; }
+
+    .stage { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; padding-top: 18px; }
+    .scroll { overflow-x: auto; max-width: 100%; }
+    #array { display: block; }
+    #array text, #wave text, #wavenames text { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .pe { cursor: pointer; }
+    .pe rect { fill: #fff; stroke: var(--rule); stroke-width: 1; }
+    .pe.hot rect { fill: var(--hot); }
+    .pe.sel rect { stroke: var(--ink); stroke-width: 2.5; }
+    .pe:focus { outline: none; }
+    .pe:focus-visible rect { stroke: var(--a); stroke-width: 3; }
+    .pe .acc { font-size: 15px; fill: var(--muted); text-anchor: middle; }
+    .pe.final .acc { fill: var(--ink); font-weight: 600; }
+    .pe .prod { font-size: 11px; font-weight: 500; fill: var(--ink); text-anchor: middle; }
+    .tok { pointer-events: none; }
+    .tok rect { stroke-width: 1; }
+    .tok text { font-size: 12px; font-weight: 500; text-anchor: middle; }
+    .tok.ta rect { fill: var(--a-bg); stroke: var(--a); } .tok.ta text { fill: var(--a); }
+    .tok.tb rect { fill: var(--b-bg); stroke: var(--b); } .tok.tb text { fill: var(--b); }
+    .tok { transition: transform var(--move) ease-in-out, opacity var(--move) linear; }
+    .tok.gone { opacity: 0; }
+    .still .tok { transition: none; }
+
+    .inspect { flex: 1 1 260px; min-width: 0; }
+    .terms { list-style: none; margin: 0 0 14px; padding: 0; font: 14px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+    .terms li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    .terms li span:last-child { font: 13px/1.5 var(--sans); color: var(--muted); }
+    .terms li.wait { color: var(--muted); }
+    .terms li.go { background: var(--hot); }
+    .terms li.go span:last-child { color: var(--ink); }
+    .terms li.total { border-bottom: 0; font-weight: 600; }
+
+    .waves { display: flex; }
+    .waves > svg { flex: none; }
+    #wave { cursor: pointer; display: block; }
+
+    .bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 10px 14px; align-items: center; font-size: 14px; margin: 14px 0; max-width: 672px; }
+    .bar { height: 14px; background: #ece9e1; border-radius: 2px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--rule); }
+    .bar.us i { background: var(--a); }
+    .bars .n { font: 500 13px var(--mono); font-variant-numeric: tabular-nums; }
+    footer { border-top: 1px solid var(--line); margin-top: 12px; padding: 24px 0 48px; color: var(--muted); font-size: 14px; }
+    noscript p { border: 1px solid var(--rule); padding: 12px; }
+
+    @media (max-width: 560px) {
+      .page { padding: 0 16px; }
+      h1 { font-size: 30px; }
+      .equation { gap: 10px; }
+      .cells input { height: 40px; font-size: 16px; }
+      .transport .row { gap: 8px; }
+      #scrub { flex-basis: 100%; order: 9; }
+      .bars { grid-template-columns: 1fr max-content; }
+      .bars .bar { grid-column: 1 / -1; margin-bottom: 6px; }
+      .bars > :nth-child(1) { order: 1; } .bars > :nth-child(3) { order: 2; } .bars > :nth-child(2) { order: 3; }
+      .bars > :nth-child(4) { order: 4; } .bars > :nth-child(6) { order: 5; } .bars > :nth-child(5) { order: 6; }
+    }
+    @media (prefers-reduced-motion: reduce) { .tok { transition: none; } }
+  </style>
+</head>
+<body>
+<div class="page">
+  <nav>
+    <a class="name" href="../">Anika Saha</a>
+    <a class="back" href="../#projects">Back to projects</a>
+  </nav>
+
+  <header class="text">
+    <h1>MiniMatrix simulator</h1>
+    <p>MiniMatrix is the matrix multiplier I'm building in SystemVerilog. It's a systolic array: a grid of small processing elements (PEs) that each multiply two numbers, add the result to a running total, and hand the numbers to their neighbors.</p>
+    <p>This page runs the same kind of array in your browser. Press play, or step through it one clock cycle at a time.</p>
+    <noscript><p>The simulator needs JavaScript turned on.</p></noscript>
+  </header>
+
+  <section aria-labelledby="h-in">
+    <h2 id="h-in">Pick two matrices</h2>
+    <div class="row">
+      <label>Size
+        <select id="size"><option value="2">2 × 2</option><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option></select>
+      </label>
+      <label>Fill with
+        <select id="fill">
+          <option value="small">small numbers</option>
+          <option value="full">any 8-bit numbers</option>
+          <option value="zeros">lots of zeros</option>
+          <option value="identity">A = identity</option>
+          <option value="max">biggest values (−128)</option>
+          <option value="custom" hidden>my own numbers</option>
+        </select>
+      </label>
+      <button id="shuffle" type="button">New numbers</button>
+    </div>
+    <div class="equation">
+      <fieldset class="mat"><legend class="av">A</legend><div class="cells" id="A"></div></fieldset>
+      <span class="op" aria-hidden="true">×</span>
+      <fieldset class="mat"><legend class="bv">B</legend><div class="cells" id="B"></div></fieldset>
+      <span class="op" aria-hidden="true">=</span>
+      <div class="mat" role="group" aria-label="Result C"><span class="cap">C</span><div class="cells" id="C"></div></div>
+    </div>
+    <p class="note" id="note" role="status"></p>
+  </section>
+
+  <section aria-labelledby="h-arr">
+    <h2 id="h-arr">Watch it run</h2>
+    <div class="transport">
+      <div class="row">
+        <button id="play" class="main" type="button">Play</button>
+        <button id="first" class="step" type="button" aria-label="Back to the start" title="Back to the start">⏮&#xFE0E;</button>
+        <button id="prev" class="step" type="button" aria-label="Back one cycle" title="Back one cycle (left arrow)">−1</button>
+        <button id="next" class="step" type="button" aria-label="Forward one cycle" title="Forward one cycle (right arrow)">+1</button>
+        <input id="scrub" type="range" min="0" value="0" aria-label="Clock cycle">
+        <span id="now"></span>
+        <label>Speed <select id="speed"><option value="1500">slow</option><option value="800" selected>normal</option><option value="320">fast</option></select></label>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="scroll" id="arrayBox"><svg id="array" role="group" aria-label="Systolic array"></svg></div>
+      <div class="inspect" aria-live="off">
+        <h2 id="peName"></h2>
+        <p class="small" id="peNow"></p>
+        <ul class="terms" id="terms"></ul>
+        <p class="small muted">Click any PE to see its math. A PE turns yellow when it's multiplying.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-wave">
+    <h2 id="h-wave">Waveforms for <span id="wavePe"></span></h2>
+    <p class="text small muted">Padding shows up as a 0 with its valid bit low. A real 0 from the matrix has its valid bit high, and that's how a PE tells them apart. Click a column to jump to that cycle.</p>
+    <div class="waves"><svg id="wavenames" aria-hidden="true"></svg><div class="scroll" id="waveBox"><svg id="wave" role="img" aria-label="Signal values for the selected PE over time"></svg></div></div>
+  </section>
+
+  <section aria-labelledby="h-fast">
+    <h2 id="h-fast">Why bother with a grid?</h2>
+    <div class="text">
+      <p id="why"></p>
+      <div class="bars">
+        <span class="lab" id="labUs"></span><div class="bar us"><i id="barUs"></i></div><span class="n" id="nUs"></span>
+        <span class="lab">One multiplier</span><div class="bar"><i id="barOne"></i></div><span class="n" id="nOne"></span>
+      </div>
+      <p class="small muted" id="catch"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-how">
+    <h2 id="h-how">How the timing works</h2>
+    <div class="text">
+      <p>PE (i, j) works out C[i][j]. It needs <span class="av">A[i][k]</span> and <span class="bv">B[k][j]</span> to show up in the same cycle, for every k. Values move one PE per clock, so row i of A and column j of B have to start i and j cycles late. That's the staircase you see waiting outside the grid.</p>
+      <p>Inputs are signed 8-bit and the running totals are signed 32-bit. The first cycle clears the totals, and the inputs start on the next one so the first product doesn't get wiped.</p>
+      <p>The project is still in progress. I'm working on the controller that will do the staggered feeding in hardware, so on this page the JavaScript does that part.</p>
+    </div>
+  </section>
+
+  <footer><a href="../">Back to my site</a></footer>
+</div>
+
+<script src="sim.js"></script>
+<script>
+(function () {
+  "use strict";
+  const M = window.MiniMatrix, $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const fmt = v => String(v).replace("-", "−");
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const make = (n, f) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)));
+
+  // ---------- state ----------
+  let N = window.innerWidth < 560 ? 3 : 4;
+  let A, B, sim, check, step = 0, sel = [1, 1], timer = null;
+  let tokens = [], pes = [], cCells = [], aCells = [], bCells = [];
+
+  // ---------- geometry ----------
+  const P = 94, BOX = 82, QX = 38, QY = 25, PAD = 6;
+  let x0, y0;
+  const ax = c => c >= 0 ? x0 + c * P + 22 : x0 - 12 + (c + 0.5) * QX;
+  const by = r => r >= 0 ? y0 + r * P + 15 : y0 - 10 + (r + 0.5) * QY;
+
+  function fillMatrices(kind) {
+    const small = () => rnd(-9, 9), full = () => rnd(M.MIN, M.MAX);
+    const f = { small, full, zeros: () => Math.random() < 0.5 ? 0 : small(), max: () => M.MIN }[kind] || small;
+    A = kind === "identity" ? make(N, (i, j) => i === j ? 1 : 0) : make(N, f);
+    B = make(N, f);
+  }
+
+  // ---------- inputs ----------
+  function buildInputs() {
+    const w = N <= 4 ? 46 : 42;
+    const build = (host, name, mat, store) => {
+      host.textContent = "";
+      host.style.gridTemplateColumns = `repeat(${N}, ${w}px)`;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.inputMode = "text"; inp.autocomplete = "off";
+        inp.value = mat[i][j];
+        inp.setAttribute("aria-label", `${name} row ${i} column ${j}`);
+        inp.addEventListener("focus", () => inp.select());
+        inp.addEventListener("input", () => onEdit(inp, mat, i, j));
+        inp.addEventListener("change", () => onCommit(inp, mat, i, j));
+        host.appendChild(inp);
+        store[i * N + j] = inp;
+      }
+    };
+    aCells = []; bCells = []; cCells = [];
+    build($("A"), "A", A, aCells);
+    build($("B"), "B", B, bCells);
+    const C = $("C");
+    C.textContent = "";
+    C.style.gridTemplateColumns = `repeat(${N}, ${N <= 4 ? 62 : 56}px)`;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const o = document.createElement("output");
+      o.addEventListener("click", () => select(i, j));
+      C.appendChild(o);
+      cCells[i * N + j] = o;
+    }
+  }
+  const parse = s => { s = s.trim().replace("−", "-"); return /^[+-]?\d+$/.test(s) ? Number(s) : null; };
+  function onEdit(inp, mat, i, j) {
+    const v = parse(inp.value);
+    const ok = v !== null && v >= M.MIN && v <= M.MAX;
+    if (v !== null) inp.setAttribute("aria-invalid", String(!ok));
+    if (!ok) return;
+    $("note").textContent = "";
+    if (mat[i][j] === v) return;
+    mat[i][j] = v;
+    $("fill").value = "custom";
+    load();
+  }
+  function onCommit(inp, mat, i, j) {
+    const v = parse(inp.value);
+    if (v === null) {
+      $("note").textContent = `Whole numbers only, so I kept ${fmt(mat[i][j])}.`;
+    } else if (v < M.MIN || v > M.MAX) {
+      mat[i][j] = v < M.MIN ? M.MIN : M.MAX;
+      $("note").textContent = `${fmt(v)} doesn't fit in a signed 8-bit input, so I used ${fmt(mat[i][j])}.`;
+      $("fill").value = "custom";
+      load();
+    }
+    inp.value = mat[i][j];
+    inp.setAttribute("aria-invalid", "false");
+  }
+
+  // ---------- array drawing ----------
+  function buildArray() {
+    const svg = $("array");
+    svg.textContent = "";
+    x0 = (2 * N - 1) * QX + 12 + PAD;
+    y0 = (2 * N - 1) * QY + 10 + PAD;
+    const W = x0 + N * P - (P - BOX) + PAD, H = y0 + N * P - (P - BOX) + PAD;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.width = W + "px";
+    svg.style.maxWidth = "100%";
+    svg.style.minWidth = Math.round(W * 0.74) + "px";
+    el("text", { x: PAD, y: 18, "font-size": 13, id: "cornerPhase", fill: "var(--ink)", "font-weight": 600 }, svg);
+    if (N > 2) {
+      el("text", { x: PAD, y: 38, "font-size": 12, fill: "var(--a)" }, svg, "A moves right");
+      el("text", { x: PAD, y: 55, "font-size": 12, fill: "var(--b)" }, svg, "B moves down");
+    }
+    pes = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const g = el("g", { class: "pe", transform: `translate(${x0 + j * P} ${y0 + i * P})`, tabindex: 0, role: "button" }, svg);
+      el("rect", { width: BOX, height: BOX, rx: 5 }, g);
+      const prod = el("text", { class: "prod", x: 60, y: 43 }, g);
+      const acc = el("text", { class: "acc", x: BOX / 2, y: 70 }, g);
+      g.addEventListener("click", () => select(i, j));
+      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); select(i, j); } });
+      pes.push({ g, prod, acc });
+    }
+    tokens = [];
+    const tok = (cls, v, lane, k, place) => {
+      const g = el("g", { class: "tok " + cls }, svg);
+      el("rect", { x: -17, y: -10, width: 34, height: 20, rx: 3 }, g);
+      el("text", { y: 4 }, g, fmt(v));
+      tokens.push({ g, lane, k, place });
+    };
+    for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+      tok("ta", A[i][k], i, k, c => [ax(c), y0 + i * P + 39]);
+      tok("tb", B[k][i], i, k, r => [x0 + i * P + 41, by(r)]);
+    }
+  }
+
+  // ---------- waveforms ----------
+  const CW = 58, LH = 34, NAMEW = 104;
+  const LANES = ["clk", "clear", "a_in", "a_valid_in", "b_in", "b_valid_in", "acc"];
+  function buildWave() {
+    const [r, c] = sel, S = sim.steps, H = LANES.length * LH + 26, W = S.length * CW + 2;
+    const names = $("wavenames"), svg = $("wave");
+    names.textContent = ""; svg.textContent = "";
+    names.setAttribute("width", NAMEW); names.setAttribute("height", H);
+    svg.setAttribute("width", W); svg.setAttribute("height", H);
+    const color = { a_in: "var(--a)", a_valid_in: "var(--a)", b_in: "var(--b)", b_valid_in: "var(--b)" };
+    el("text", { x: 0, y: 16, "font-size": 12, fill: "var(--muted)" }, names, "cycle");
+    el("rect", { id: "cursor", y: 0, width: CW, height: H, fill: "var(--hot)", opacity: 0.55 }, svg);
+    S.forEach((st, s) => el("text", { x: s * CW + CW / 2, y: 16, "font-size": 12, "text-anchor": "middle", fill: "var(--muted)" }, svg, s));
+    LANES.forEach((name, n) => {
+      const top = 26 + n * LH, hi = top + 6, lo = top + LH - 6, mid = (hi + lo) / 2;
+      const col = color[name] || "var(--ink)";
+      el("text", { x: 0, y: mid + 4, "font-size": 13, fill: col }, names, name);
+      const vals = S.map(st => ({ clear: st.clear, a_in: st.a[r][c], a_valid_in: st.av[r][c], b_in: st.b[r][c], b_valid_in: st.bv[r][c], acc: st.acc[r][c] })[name]);
+      if (name === "clk") {
+        let d = `M0 ${lo}`;
+        S.forEach((_, s) => { d += `V${hi}H${s * CW + CW / 2}V${lo}H${(s + 1) * CW}`; });
+        el("path", { d, fill: "none", stroke: col, "stroke-width": 1.3 }, svg);
+      } else if (name === "clear" || name.endsWith("valid_in")) {
+        let d = "";
+        vals.forEach((v, s) => { d += `${s ? "V" : "M0 "}${v ? hi : lo}H${(s + 1) * CW}`; });
+        el("path", { d, fill: "none", stroke: col, "stroke-width": 1.6 }, svg);
+      } else {
+        const valid = name === "acc" ? null : S.map(st => (name === "a_in" ? st.av : st.bv)[r][c]);
+        for (let s = 0; s < vals.length;) {
+          let e = s + 1;
+          while (e < vals.length && vals[e] === vals[s] && (!valid || (valid[e] === valid[s] && !valid[s]))) e++;
+          const xa = s * CW, xb = e * CW, real = !valid || valid[s];
+          el("path", { d: `M${xa} ${mid}L${xa + 4} ${hi}H${xb - 4}L${xb} ${mid}L${xb - 4} ${lo}H${xa + 4}Z`, fill: real ? "#fff" : "none", stroke: col, "stroke-width": 1.3, opacity: real ? 1 : 0.45 }, svg);
+          el("text", { x: (xa + xb) / 2, y: mid + 4, "font-size": 12, "text-anchor": "middle", fill: real ? col : "var(--muted)" }, svg, fmt(vals[s]));
+          s = e;
+        }
+      }
+    });
+    $("wavePe").textContent = `PE (${r}, ${c})`;
+  }
+
+  // ---------- render one cycle ----------
+  function render() {
+    const st = sim.steps[step], [sr, sc] = sel;
+    for (const k of tokens) {
+      const pos = M.hop(k.lane, k.k, st.t), [x, y] = k.place(Math.min(pos, N));
+      k.g.style.transform = `translate(${x}px, ${y}px)`;
+      k.g.classList.toggle("gone", pos >= N);
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const pe = pes[i * N + j], hot = st.active[i][j], fin = st.t > i + j + N - 1;
+      const p = st.a[i][j] * st.b[i][j];
+      pe.g.setAttribute("class", "pe" + (hot ? " hot" : "") + (fin ? " final" : "") + (i === sr && j === sc ? " sel" : ""));
+      pe.prod.textContent = hot ? (p < 0 ? "−" + -p : "+" + p) : "";
+      pe.prod.style.fontSize = pe.prod.textContent.length > 5 ? "9.5px" : "";
+      pe.acc.textContent = fmt(st.acc[i][j]);
+      pe.g.setAttribute("aria-label", `PE ${i}, ${j}. Total ${st.acc[i][j]}${hot ? `, adding ${p}` : ""}${fin ? ", finished" : ""}`);
+      const o = cCells[i * N + j];
+      o.textContent = fmt(st.acc[i][j]);
+      o.className = (fin ? "final" : "") + (i === sr && j === sc ? " sel" : "");
+      aCells[i * N + j].classList.toggle("sel", i === sr);
+      bCells[i * N + j].classList.toggle("sel", j === sc);
+    }
+    $("cornerPhase").textContent = { clear: "clear", feed: `feed, t = ${st.t}`, done: "done" }[st.phase];
+
+    // transport
+    $("scrub").max = sim.last; $("scrub").value = step;
+    $("scrub").setAttribute("aria-valuetext", `cycle ${step} of ${sim.last}, ${st.phase}`);
+    $("now").textContent = `cycle ${step} of ${sim.last}`;
+    $("first").disabled = $("prev").disabled = step === 0;
+    $("next").disabled = step === sim.last;
+    $("play").textContent = timer ? "Pause" : step === sim.last ? "Replay" : "Play";
+
+    // selected PE
+    const hot = st.active[sr][sc], k = st.t - sr - sc, fin = st.t > sr + sc + N - 1;
+    $("peName").textContent = `PE (${sr}, ${sc})`;
+    $("peNow").textContent =
+      st.phase === "clear" ? "Clearing its total to 0 before any numbers arrive." :
+      hot ? `Multiplying ${fmt(A[sr][k])} × ${fmt(B[k][sc])}. The ${fmt(A[sr][k] * B[k][sc])} gets added to its total on the next clock edge.` :
+      fin ? `Finished. Its total is C[${sr}][${sc}].` :
+      `Waiting. Its first pair gets here in ${-k} cycle${k === -1 ? "" : "s"}.`;
+    const ul = $("terms");
+    ul.textContent = "";
+    const li = (cls, a, b) => {
+      const l = document.createElement("li"), s1 = document.createElement("span"), s2 = document.createElement("span");
+      l.className = cls; s1.textContent = a; s2.textContent = b; l.append(s1, s2); ul.append(l);
+    };
+    for (let q = 0; q < N; q++) {
+      const state = q < k ? "done" : q === k ? "go" : "wait";
+      li(state, `${fmt(A[sr][q])} × ${fmt(B[q][sc])} = ${fmt(A[sr][q] * B[q][sc])}`, { done: "added", go: "now", wait: "waiting" }[state]);
+    }
+    li("total", `total = ${fmt(st.acc[sr][sc])}`, "");
+
+    // wave cursor, kept in view
+    $("cursor").setAttribute("x", step * CW);
+    const box = $("waveBox");
+    if (step * CW < box.scrollLeft || (step + 1) * CW > box.scrollLeft + box.clientWidth) box.scrollLeft = step * CW - box.clientWidth / 2;
+
+    // race against one multiplier: same number of feed cycles spent
+    const total = N ** 3, spent = Math.max(0, Math.min(step - 1, 3 * N - 2));
+    $("barUs").style.width = 100 * st.macs / total + "%";
+    $("barOne").style.width = 100 * Math.min(spent, total) / total + "%";
+    $("nUs").textContent = `${st.macs} of ${total}`;
+    $("nOne").textContent = `${Math.min(spent, total)} of ${total}`;
+
+    if (step === sim.last) {
+      let bad = 0;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (st.acc[i][j] !== check[i][j]) bad++;
+      $("note").textContent = bad ? `${bad} entries don't match a plain triple loop. That's a bug.` : `Done. All ${N * N} entries match a plain triple loop.`;
+    } else if (/^Done|bug/.test($("note").textContent)) $("note").textContent = "";
+  }
+
+  // ---------- control ----------
+  function still(fn) { // redraw without sliding the numbers around
+    const s = $("array"); s.classList.add("still"); fn(); void s.getBoundingClientRect(); s.classList.remove("still");
+  }
+  function stop() { clearInterval(timer); timer = null; }
+  function go(s) { step = Math.max(0, Math.min(sim.last, s)); render(); }
+  function play() {
+    if (timer) { stop(); render(); return; }
+    if (step === sim.last) still(() => go(0));
+    const ms = Number($("speed").value);
+    timer = setInterval(() => { if (step >= sim.last - 1) stop(); go(step + 1); }, ms);
+    render();
+  }
+  function select(i, j) { sel = [i, j]; buildWave(); render(); }
+  function load() { // new numbers, same inputs on screen
+    stop();
+    sim = M.run(A, B); check = M.tripleLoop(A, B); step = 0;
+    const single = N ** 3, feed = 3 * N - 2;
+    $("why").textContent = `A ${N} × ${N} multiply takes N³ = ${single} multiply-adds. One multiplier doing one per cycle needs ${single} cycles. This array spreads them over ${N * N} PEs and finishes in 3N − 2 = ${feed}. The bars show how far each one has gotten by the current cycle.`;
+    $("labUs").textContent = `${N * N} PEs`;
+    $("catch").textContent = `The catch: the PEs in the far corner spend a while waiting for data and the first ones finish early, so on average ${Math.round(100 * N / feed)}% of them are busy during a single multiply. Neither count includes the clear cycle.`;
+    buildArray(); buildWave(); still(render);
+  }
+  function fresh() {
+    sel = [Math.min(sel[0], N - 1), Math.min(sel[1], N - 1)];
+    $("note").textContent = "";
+    fillMatrices($("fill").value === "custom" ? "small" : $("fill").value);
+    if ($("fill").value === "custom") $("fill").value = "small";
+    buildInputs(); load();
+  }
+
+  $("play").addEventListener("click", play);
+  $("first").addEventListener("click", () => { stop(); still(() => go(0)); });
+  $("prev").addEventListener("click", () => { stop(); go(step - 1); });
+  $("next").addEventListener("click", () => { stop(); go(step + 1); });
+  $("scrub").addEventListener("input", e => { stop(); go(Number(e.target.value)); });
+  $("speed").addEventListener("change", e => {
+    document.documentElement.style.setProperty("--move", Math.min(420, e.target.value * 0.5) + "ms");
+    if (timer) { stop(); play(); }
+  });
+  document.documentElement.style.setProperty("--move", "400ms");
+  $("size").addEventListener("change", e => { N = Number(e.target.value); fresh(); });
+  $("fill").addEventListener("change", fresh);
+  $("shuffle").addEventListener("click", fresh);
+  $("wave").addEventListener("click", e => { stop(); go(Math.floor((e.clientX - $("wave").getBoundingClientRect().left) / CW)); });
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select")) return;
+    if (e.key === "ArrowRight") { stop(); go(step + 1); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { stop(); go(step - 1); e.preventDefault(); }
+  });
+
+  $("size").value = N;
+  if (N === 4) { // a fixed first example
+    A = [[1, 2, 0, -3], [4, -1, 5, 2], [0, 3, 7, 1], [6, 2, -4, 8]];
+    B = [[2, 0, 1, 5], [-3, 4, 2, 1], [6, 1, 0, -2], [1, 7, 3, 4]];
+  } else {
+    A = [[1, 2, 0], [4, -1, 5], [0, 3, 7]];
+    B = [[2, 0, 1], [-3, 4, 2], [6, 1, 0]];
+  }
+  buildInputs(); load();
+})();
+</script>
+</body>
+</html>
